@@ -2,6 +2,10 @@ package hu.nye.progtech.rushhour.model;
 
 import java.util.Objects;
 
+/**
+ * A játéktábla egy adott mezőjének pozícióját (sor és oszlop indexét) reprezentáló immutable modell osztály.
+ */
+
 public final class Coordinate {
 
     private final int row;

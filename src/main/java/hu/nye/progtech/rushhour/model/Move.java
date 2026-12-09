@@ -3,7 +3,7 @@ package hu.nye.progtech.rushhour.model;
 import java.util.Objects;
 
 /**
- * Egy csúsztatási lépést reprezentáló megváltoztathatatlan (immutable) értékobjektum (VO).
+ * Egyetlen játékbeli lépést (jármű azonosító, irány, lépésszám) reprezentáló immutable modell osztály.
  */
 public final class Move {
 
