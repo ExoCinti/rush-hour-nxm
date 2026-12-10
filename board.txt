@@ -1,0 +1,17 @@
+# 8x8-as egyedi Rush Hour pálya konfiguráció
+# 1. sor: sorok száma és oszlopok száma
+8 8
+
+# 2. sor: emberi játékos ('A' jármű) kijárata (sor oszlop)
+3 7
+
+# 3. sor: gépi játékos ('B' jármű) kijárata (sor oszlop)
+4 0
+
+# 4. sortól: járművek (azonosító kezdő_sor kezdő_oszlop hossz irány)
+A 3 1 2 HORIZONTAL
+B 4 5 2 HORIZONTAL
+1 1 3 3 VERTICAL
+2 4 2 3 VERTICAL
+3 0 5 2 HORIZONTAL
+4 6 4 3 HORIZONTAL
