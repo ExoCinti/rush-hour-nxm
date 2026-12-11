@@ -109,8 +109,7 @@ public class Game {
                 if (parts.length < 2 || parts[1].isBlank()) {
                     ui.printMessage("Használat: load <fájlnév>");
                 } else {
-                    board = boardRepository.loadBoard(Path.of(parts[1].trim()));
-                    ui.printMessage("Pálya betöltve.");
+                    loadBoardFromFile(parts[1].trim());
                 }
                 return true;
             default:
@@ -125,6 +124,16 @@ public class Game {
         } catch (IOException e) {
             LOGGER.error("Nem sikerült elmenteni a pályát: {}", fileName, e);
             ui.printMessage("Hiba történt a fájl mentése közben: " + e.getMessage());
+        }
+    }
+
+    private void loadBoardFromFile(String fileName) {
+        try {
+            board = boardRepository.loadBoardStrict(Path.of(fileName));
+            ui.printMessage("Pálya sikeresen betöltve: " + fileName);
+        } catch (IOException | IllegalArgumentException e) {
+            LOGGER.warn("Nem sikerült betölteni a pályát ({}): {}", fileName, e.getMessage());
+            ui.printMessage("Hiba a betöltéskor (" + e.getMessage() + "). Az aktuális játékállás megmaradt.");
         }
     }
 

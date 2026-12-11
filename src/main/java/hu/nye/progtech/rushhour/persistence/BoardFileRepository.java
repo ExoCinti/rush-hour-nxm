@@ -4,6 +4,7 @@ import hu.nye.progtech.rushhour.model.Board;
 import hu.nye.progtech.rushhour.model.Coordinate;
 import hu.nye.progtech.rushhour.model.Orientation;
 import hu.nye.progtech.rushhour.model.Vehicle;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,24 +22,37 @@ public class BoardFileRepository {
     private static final Logger LOGGER = LoggerFactory.getLogger(BoardFileRepository.class);
 
     /**
-     * Betölt egy pályát a megadott fájlból. Hiba vagy hiányzó fájl esetén alapértelmezett pályát ad vissza.
+     * Betölt egy pályát a megadott fájlból. Induláskor hiányzó vagy hibás fájl esetén
+     * alapértelmezett pályát ad vissza.
      */
     public Board loadBoard(Path filePath) {
-        if (filePath == null || !Files.exists(filePath)) {
-            LOGGER.warn("A bemeneti pályafájl nem található ({}), alapértelmezett pálya betöltése.", filePath);
+        try {
+            return loadBoardStrict(filePath);
+        } catch (Exception e) {
+            LOGGER.warn("Nem sikerült betölteni a pályafájlt ({}), alapértelmezett pálya betöltése: {}",
+                    filePath, e.getMessage());
             return createDefaultBoard();
+        }
+    }
+
+    /**
+     * Szigorú pályabetöltés: nem létező vagy sérült fájl esetén kivételt dob.
+     */
+    public Board loadBoardStrict(Path filePath) throws IOException {
+        if (filePath == null || !Files.exists(filePath)) {
+            throw new FileNotFoundException("A megadott fájl nem található: " + filePath);
+        }
+
+        List<String> lines = Files.readAllLines(filePath, StandardCharsets.UTF_8).stream()
+                .map(String::trim)
+                .filter(line -> !line.isEmpty() && !line.startsWith("#"))
+                .toList();
+
+        if (lines.size() < 3) {
+            throw new IllegalArgumentException("A pályafájl túl kevés sort tartalmaz.");
         }
 
         try {
-            List<String> lines = Files.readAllLines(filePath, StandardCharsets.UTF_8).stream()
-                    .map(String::trim)
-                    .filter(line -> !line.isEmpty() && !line.startsWith("#"))
-                    .toList();
-
-            if (lines.size() < 3) {
-                throw new IllegalArgumentException("A pályafájl túl kevés sort tartalmaz.");
-            }
-
             String[] dimensions = lines.get(0).split("\\s+");
             int rows = Integer.parseInt(dimensions[0]);
             int cols = Integer.parseInt(dimensions[1]);
@@ -58,6 +72,9 @@ public class BoardFileRepository {
             List<Vehicle> vehicles = new ArrayList<>();
             for (int i = 3; i < lines.size(); i++) {
                 String[] parts = lines.get(i).split("\\s+");
+                if (parts.length < 5) {
+                    throw new IllegalArgumentException("Hiányos járműadat a(z) " + (i + 1) + ". sorban.");
+                }
                 char id = parts[0].charAt(0);
                 int startRow = Integer.parseInt(parts[1]);
                 int startCol = Integer.parseInt(parts[2]);
@@ -68,10 +85,8 @@ public class BoardFileRepository {
 
             LOGGER.info("Pálya sikeresen betöltve a fájlból: {}", filePath);
             return new Board(rows, cols, vehicles, humanExit, aiExit);
-
-        } catch (Exception e) {
-            LOGGER.error("Hiba a pályafájl beolvasásakor ({}), alapértelmezett pálya betöltése.", filePath, e);
-            return createDefaultBoard();
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("A pályafájl formátuma hibás: " + e.getMessage(), e);
         }
     }
 

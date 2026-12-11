@@ -2,6 +2,7 @@ package hu.nye.progtech.rushhour.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hu.nye.progtech.rushhour.model.Board;
@@ -49,14 +50,21 @@ class PersistenceTest {
     void testLoadMissingOrInvalidFileFallsBackToDefaultBoard() throws IOException {
         BoardFileRepository repo = new BoardFileRepository();
 
-        Board fromMissing = repo.loadBoard(tempDir.resolve("non_existent.txt"));
+        Path missingFile = tempDir.resolve("non_existent.txt");
+        Board fromMissing = repo.loadBoard(missingFile);
         assertEquals(6, fromMissing.getRows());
         assertFalse(fromMissing.getVehicles().isEmpty());
+        assertThrows(IOException.class, () -> repo.loadBoardStrict(missingFile));
 
         Path invalidFile = tempDir.resolve("invalid.txt");
         Files.writeString(invalidFile, "hibás tartalom");
         Board fromInvalid = repo.loadBoard(invalidFile);
         assertEquals(6, fromInvalid.getRows());
+        assertThrows(IllegalArgumentException.class, () -> repo.loadBoardStrict(invalidFile));
+
+        Path badFormatFile = tempDir.resolve("bad_format.txt");
+        Files.writeString(badFormatFile, "6 12\n2 11\n3 0\nA 2 1\n");
+        assertThrows(IllegalArgumentException.class, () -> repo.loadBoardStrict(badFormatFile));
     }
 
     @Test
